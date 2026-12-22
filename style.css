@@ -1,6 +1,7 @@
 body {
     background-color: rgb(29, 29, 33);
     color: white;
+    justify-content: center;
 }
 
 h1, h3 {
@@ -8,18 +9,30 @@ h1, h3 {
 }
 
 .container {
-    padding: 20px;
+    padding: 30px;
     border-radius: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
     background-color: rgb(36, 38, 62);
     gap: 120px;
+    margin: 20px auto 0;
+    max-width: 900px; /* optional, keeps it from stretching edge-to-edge */
 }
 
 .canvasContainer {
-    margin-top: 20px;
+    margin: 20px auto 0;
+    max-width: 900px; /* optional, keeps it from stretching edge-to-edge */
     border-radius: 20px;
     background-color: rgb(36, 38, 62);
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+    overflow: hidden;
+}
 
+#canvas {
+    display: block;
+    width: 100%;
+    height: auto;
 }

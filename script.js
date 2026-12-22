@@ -34,23 +34,40 @@ audioCtx.resume();
 
 };
 
-function draw() { // define a function called 'draw'
+function draw() {
     analyzer.getByteFrequencyData(data);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+    // Average bass bins for a gentle room-pulse
+    let bass = 0;
+    for (let i = 0; i < 12; i++) bass += data[i];
+    bass = bass / (12 * 255);
 
-    const barWidth = canvas.width / data.length; // define a bar width
+    const points = 1416;
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    grad.addColorStop(0, "#38bdf8");
+    grad.addColorStop(0.5, "#a855f7");
+    grad.addColorStop(1, "#f472b6");
 
-    for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const height = (data[i] / 255) * canvas.height;
-        ctx.fillRect(
-            i * barWidth,
-            canvas.height - height,
-            barWidth - 1,
-            height
-        ); // create one bar!
-        ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height);
+    for (let i = 0; i <= points; i++) {
+        const idx = Math.floor((i / points) * (data.length * 0.65));
+        const x = (i / points) * canvas.width;
+        const y = canvas.height - (data[idx] / 255) * (canvas.height * 0.85) - 10;
+        ctx.lineTo(x, y);
     }
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.closePath();
+
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = 0.35;
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = grad;
+    ctx.stroke();
 
     requestAnimationFrame(draw);
 }
