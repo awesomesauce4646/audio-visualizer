@@ -1,0 +1,58 @@
+const file = document.getElementById("file");
+const audio = document.getElementById("audio");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let audioCtx;
+let analyzer;
+let data;
+
+file.onchange = () => {
+    if (!file.isDefaultNamespace.length) return;
+
+    audio.src = URL.createObjectURL(file.files[0]);
+}
+
+audio.onplay = () => {
+    if (!audioCtx) {
+        audioCtx = new AudioContext();
+
+    const source = audioCtx.createMediaElementSource(audio);
+    analyzer = audioCtx.createAnalyser();
+    
+    source.connect(analyzer);
+    analyzer.connect(audioCtx.destination);
+
+    analyzer.fftSize = 1024;
+
+    data = new Uint8Array(analyzer.frequencyBinCount);
+
+    draw();
+}
+
+audioCtx.resume();
+
+};
+
+function draw() { // define a function called 'draw'
+    analyzer.getByteFrequencyData(data);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+
+    const barWidth = canvas.width / data.length; // define a bar width
+
+    for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+        const height = (data[i] / 255) * canvas.height;
+        ctx.fillRect(
+            i * barWidth,
+            canvas.height - height,
+            barWidth - 1,
+            height
+        ); // create one bar!
+        ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
+    }
+
+    requestAnimationFrame(draw);
+}
+
+ctx.fillRect(0,0,50,100);
